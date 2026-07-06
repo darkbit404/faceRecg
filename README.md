@@ -1,1 +1,1 @@
- # Facial REcognition System
+ # Facial Recognition System
