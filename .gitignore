@@ -1,1 +1,12 @@
+# Virtual Environment
 .faceRecg/
+
+# Data
+lfw.zip
+lfw/
+data/
+
+# Project update files
+todo.txt
+progress.md
+project_plan.md
