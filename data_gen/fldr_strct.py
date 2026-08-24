@@ -1,18 +1,18 @@
-# Importing the libraries
 import os
 
-# Defining the Paths.
-images_path = 'lfw/images'
+from config import ANCHOR_PATH, NEGATIVE_PATH, POSITIVE_PATH, get_logger
 
-# Defining the folder structure.
-# Create the folder structure
-positive_path = os.path.join("data", "positive")
-negative_path = os.path.join("data", "negative")
-anchor_path = os.path.join("data", "anchor")
+logger = get_logger(__name__)
 
-# Create the folders
-for path in [positive_path, negative_path, anchor_path]:
-    os.makedirs(path)
-    print("Created ", path)
 
-print("Folder structure created successfully")
+def create_folder_structure():
+    for path in (POSITIVE_PATH, NEGATIVE_PATH, ANCHOR_PATH):
+        if path.exists():
+            logger.info("%s already exists. Skipping.", path)
+            continue
+        os.makedirs(path)
+        logger.info("Created %s", path)
+
+
+if __name__ == "__main__":
+    create_folder_structure()

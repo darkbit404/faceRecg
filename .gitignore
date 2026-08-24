@@ -1,6 +1,9 @@
 # Virtual Environment
 .faceRecg/
 
+# Python
+__pycache__/
+
 # Data
 lfw.zip
 lfw/

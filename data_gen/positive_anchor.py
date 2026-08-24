@@ -1,53 +1,51 @@
-# Importing the libraries
-import cv2
-import os
-import matplotlib.pyplot as plt
 import uuid
 
+import cv2
 
-# Defining folder paths
-anchor_path = "data/anchor"
-positive_path = "data/positive"
+from config import ANCHOR_PATH, POSITIVE_PATH, get_logger
 
-# Establish the connection to camera
-cap = cv2.VideoCapture(0)
+logger = get_logger(__name__)
 
-while cap.isOpened():
-    # Read a frame from the camera/webcam
-    ret, frame = cap.read()
-    # Print the dimensions of the captured frame
-    # print(frame.shape)
-    # Print the frame (array) to the console
-    # print(frame)
 
-    # Crop the frame to a specific region of interest
-    frame = frame[120:120 + 250, 200:200 + 250, :]
-    # Print the dimensions of the cropped frame
-    # print(frame.shape)
+def capture_positive_anchor_images():
+    POSITIVE_PATH.mkdir(parents=True, exist_ok=True)
+    ANCHOR_PATH.mkdir(parents=True, exist_ok=True)
 
-    # Collect anchors
-    if cv2.waitKey(1) & 0xFF == ord("p"):
-        imgname = os.path.join(positive_path, "{}.jpg".format(uuid.uuid1()))
-        cv2.imwrite(imgname, frame)
-    # Collect positives
-    if cv2.waitKey(1) & 0xFF == ord("a"): 
-        imgname = os.path.join(anchor_path, "{}.jpg".format(uuid.uuid1()))
-        cv2.imwrite(imgname, frame)
+    cap = cv2.VideoCapture(0)
+    if not cap.isOpened():
+        logger.error("Could not open webcam.")
+        return
 
-    # Validate if the frame was captured successfully
-    if not ret:
-        print("No frame captured. Exiting...")
-        break
-    
-    # Display the captured frame in a window
-    cv2.imshow("Image Collection", frame)
+    logger.info("Webcam capture started. Press 'p' for positive, 'a' for anchor, 'q' to quit.")
 
-    # Check for the 'q' key press to exit the loop
-    # Breaking gracefully if the user presses 'q'
-    if cv2.waitKey(1) & 0xFF == ord("q"):
-        print("Exiting...")
-        break
+    try:
+        while cap.isOpened():
+            ret, frame = cap.read()
+            if not ret:
+                logger.warning("No frame captured. Exiting...")
+                break
 
-# Release the camera and close all OpenCV windows
-cap.release()
-cv2.destroyAllWindows()
+            # Crop the frame to a fixed 250x250 region of interest
+            frame = frame[120:120 + 250, 200:200 + 250, :]
+
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("p"):
+                imgname = POSITIVE_PATH / f"{uuid.uuid1()}.jpg"
+                cv2.imwrite(str(imgname), frame)
+                logger.info("Saved positive image: %s", imgname)
+            elif key == ord("a"):
+                imgname = ANCHOR_PATH / f"{uuid.uuid1()}.jpg"
+                cv2.imwrite(str(imgname), frame)
+                logger.info("Saved anchor image: %s", imgname)
+            elif key == ord("q"):
+                logger.info("Exiting...")
+                break
+
+            cv2.imshow("Image Collection", frame)
+    finally:
+        cap.release()
+        cv2.destroyAllWindows()
+
+
+if __name__ == "__main__":
+    capture_positive_anchor_images()
